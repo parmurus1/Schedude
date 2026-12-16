@@ -51,3 +51,13 @@ O briefing pediu para assumir padrões razoáveis e documentar. Aqui está cada 
 - **Código de barras:** leitura pela câmera via `BarcodeDetector` (Chrome/Android); sem suporte, digita-se o número. O app consulta o Open Food Facts pelo servidor e **sempre mostra os valores para confirmar** antes de salvar como alimento próprio. Sem resposta → cadastro manual com o código já preenchido.
 - **Foto da refeição** vai direto do navegador para o Storage privado (reduzida para 1280 px JPEG), mesmo sem IA. "Salvar só a foto" cria um registro zerado para completar depois.
 - **Pratos salvos** guardam alimento + gramas; ao registrar, dá para escolher a porção (½×, ¾×, 1×, 1¼×, 1½×, 2×). O registro guarda um retrato dos itens (se o prato mudar depois, o histórico não muda).
+
+## Fase 7 — Relatório semanal e notificações
+
+- **Relatório 100% determinístico** (`src/lib/report/narrative.ts`, com testes): começa pelo que funcionou (até 3 destaques pontuados), mostra os números e sugere **uma** coisa para a próxima semana, com dica concreta por hábito. Teste garante que o texto não fala de peso nem usa palavras de culpa.
+- **Semana = segunda a domingo.** A semana atual aparece como "parcial" com os números até hoje; domingo à noite o relatório é fechado e guardado em `weekly_reports` (o histórico não muda depois).
+- **Comida no relatório:** média só dos dias com registro, comparada com a faixa, como informação — nunca como meta batida/perdida.
+- **Um único "relógio"** (`/api/cron/tick`), protegido por `CRON_SECRET` e idempotente (`notification_log` com chave única): hábitos pendentes (janela de 3 h a partir do horário escolhido), treino do dia (janela de 4 h, só se ainda não treinou), contas (a partir das 9h, no aviso e no vencimento, até 3 dias depois) e relatório de domingo (a partir das 20h).
+- **Agendamento:** a Vercel no plano gratuito só roda cron 1×/dia, então `vercel.json` chama o relógio às 20:45 (cobre os horários padrão). Para horários exatos, o README ensina a criar um **Supabase Cron** a cada 15 min (grátis).
+- **Trava contra peso/calorias:** além de não existir nenhum tipo de aviso assim, `sendToUser` recusa qualquer texto com "peso", "kg", "caloria", "kcal", "dieta"…
+- Inscrições de push expiradas (404/410) são apagadas automaticamente.

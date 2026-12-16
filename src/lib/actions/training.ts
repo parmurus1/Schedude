@@ -8,7 +8,7 @@ import { addDaysISO, todayISO, weekdayOf } from "@/lib/dates";
 import type { ActionResult } from "@/lib/data/types";
 import { parseBRNumber } from "@/lib/format";
 import { consistentWeeks, generatePlan, nextDayLabel } from "@/lib/training/generator";
-import type { Equipment } from "@/lib/training/library";
+import { EXERCISE_BY_SLUG, type Equipment } from "@/lib/training/library";
 import { evaluateExercise } from "@/lib/training/progression";
 
 const EQUIP = ["barra_porta", "paralelas", "elasticos", "halteres", "mochila"] as const;
@@ -209,7 +209,7 @@ export async function finishSession(input: z.input<typeof FinishInput>): Promise
           ...(r.change ? { last_change: r.change.text, last_change_at: session.date } : {}),
         };
         await supabase.from("plan_exercises").update(patch).eq("plan_id", session.plan_id).eq("group_slug", it.group_slug).eq("exercise_slug", it.exercise_slug);
-        if (r.change) changes.push(r.change.text);
+        if (r.change) changes.push(`${(EXERCISE_BY_SLUG[it.exercise_slug]?.name ?? it.exercise_slug).split(" (")[0]}: ${r.change.text.charAt(0).toLowerCase()}${r.change.text.slice(1)}`);
       }
     }
     if (plan) await supabase.from("training_plans").update({ next_day_label: nextDayLabel(session.day_label, plan.phase) }).eq("id", plan.id);
