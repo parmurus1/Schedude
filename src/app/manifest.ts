@@ -22,7 +22,7 @@ export default function manifest(): MetadataRoute.Manifest {
     shortcuts: [
       { name: "Hoje", url: "/hoje", icons: [{ src: "/icons/icon-192.png", sizes: "192x192" }] },
       { name: "Registrar gasto", url: "/financeiro?novo=gasto", icons: [{ src: "/icons/icon-192.png", sizes: "192x192" }] },
-      { name: "Registrar refeição", url: "/fisico/comida", icons: [{ src: "/icons/icon-192.png", sizes: "192x192" }] },
+      { name: "Registrar refeição", url: "/fisico/comida?novo=1", icons: [{ src: "/icons/icon-192.png", sizes: "192x192" }] },
     ],
   };
 }

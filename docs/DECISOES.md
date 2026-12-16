@@ -36,3 +36,18 @@ O briefing pediu para assumir padrões razoáveis e documentar. Aqui está cada 
 - **Orçamento estourado** aparece em âmbar com "R$ X acima do planejado", nunca vermelho.
 - **Arquivar pote** exige saldo zero (transfira antes) para o dinheiro nunca "sumir"; o pote de gastos livres não pode ser arquivado.
 - **Investimentos** são manuais: cada atualização de valor vira um ponto (um por dia) no gráfico de evolução.
+
+## Fase 6 — Físico
+
+- **Ponto de partida conservador.** Com 15 flexões, o plano começa em flexão no chão 3 × 6–10 (≈40–65% do máximo). Demais grupos começam no nível 1 para iniciante. Remada começa na isométrica no batente (o "puxar" é o ponto fraco sem barra).
+- **Fase 1:** 3 dias, corpo inteiro A/B alternando (A-B-A, B-A-B…), ~45 min com aquecimento e alongamento. **Fase 2 (opcional):** 4 dias superior/inferior, só libera após 4 semanas seguidas com ≥3 treinos concluídos.
+- **Regra de progressão** (`src/lib/training/progression.ts`, com testes): topo da faixa em todas as séries → +1 série (até 4), depois a faixa sobe; topo sustentado por 14 dias → próxima variação (volta a 3 séries). Ficar abaixo do mínimo zera a contagem das 2 semanas, mas o plano **nunca regride sozinho**. A mudança vale para o mesmo exercício nos dois dias.
+- **Equipamento libera variações:** barra fixa/negativa e remada australiana só aparecem com "barra de porta" marcada (o pote Barra de porta aponta para isso).
+- **Concluir treino marca o hábito "Treino"** do dia automaticamente, e os dias de treino escolhidos atualizam os dias obrigatórios desse hábito.
+- **Rascunho do treino no aparelho** (localStorage) até concluir: se o app fechar no meio, os números não se perdem.
+- **Nutrição:** Mifflin-St Jeor × fator de atividade (fórmula de adulto, aproximação para 17 anos — dito no aviso). Meta = faixa de ±100 kcal em torno de TDEE + ajuste (padrão +150). O ajuste é limitado no app **e no banco** (`check calorie_offset between -300 and 500`); abaixo de −300 o app recusa e explica por quê. Proteína em faixa 1,6–2,0 g/kg.
+- **Peso:** só usado para a estimativa; pedido uma vez no cadastro e opcional em Medidas. Não há gráfico de peso nem lembrete de pesagem; a tela de Progresso mostra força, constância, sono e energia.
+- **Faixas sem julgamento:** barra na cor da linha Físico, a faixa-alvo como banda clara; textos "faltam ~X para a faixa" / "um pouco acima hoje — a semana equilibra". Nunca vermelho.
+- **Código de barras:** leitura pela câmera via `BarcodeDetector` (Chrome/Android); sem suporte, digita-se o número. O app consulta o Open Food Facts pelo servidor e **sempre mostra os valores para confirmar** antes de salvar como alimento próprio. Sem resposta → cadastro manual com o código já preenchido.
+- **Foto da refeição** vai direto do navegador para o Storage privado (reduzida para 1280 px JPEG), mesmo sem IA. "Salvar só a foto" cria um registro zerado para completar depois.
+- **Pratos salvos** guardam alimento + gramas; ao registrar, dá para escolher a porção (½×, ¾×, 1×, 1¼×, 1½×, 2×). O registro guarda um retrato dos itens (se o prato mudar depois, o histórico não muda).
