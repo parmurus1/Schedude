@@ -1,0 +1,256 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+/*
+ * Jarvis — tokens de design
+ * Mundo visual: sinalização de metrô (wayfinding). Cada área do app é uma "linha"
+ * com cor própria; o resto é grafite neutro. Acento primário = amarelo de sinalização.
+ * Regra: cor de linha marca identidade (roundel, linha do dia, heatmap), nunca decora.
+ * Nada de vermelho de alarme: "atenção" é âmbar suave; "destrutivo" é coral contido.
+ */
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  /* ---------- Tema claro ---------- */
+  --background: oklch(0.985 0.003 255);
+  --foreground: oklch(0.22 0.015 255);
+  --card: oklch(1 0 0);
+  --card-foreground: var(--foreground);
+  --popover: oklch(1 0 0);
+  --popover-foreground: var(--foreground);
+  --surface-2: oklch(0.955 0.005 255); /* barras, sidebar, painéis */
+  --primary: oklch(0.84 0.16 88); /* amarelo de sinalização; texto sempre escuro por cima */
+  --primary-foreground: oklch(0.2 0.03 90);
+  --signal: oklch(0.86 0.16 90); /* amarelo de sinalização em superfícies */
+  --signal-foreground: oklch(0.22 0.03 90);
+  --secondary: oklch(0.94 0.006 255);
+  --secondary-foreground: var(--foreground);
+  --muted: oklch(0.95 0.005 255);
+  --muted-foreground: oklch(0.48 0.014 255);
+  --accent: oklch(0.93 0.008 255);
+  --accent-foreground: var(--foreground);
+  --destructive: oklch(0.55 0.15 30);
+  --destructive-foreground: oklch(0.99 0 0);
+  --attention: oklch(0.55 0.12 65);
+  --attention-soft: oklch(0.95 0.04 80);
+  --positive: oklch(0.5 0.12 155);
+  --positive-soft: oklch(0.95 0.04 155);
+  --border: oklch(0.9 0.006 255);
+  --input: oklch(0.86 0.008 255);
+  --ring: oklch(0.55 0.12 250);
+
+  /* Linhas (identidade por área) */
+  --line-hoje: oklch(0.62 0.13 85);
+  --line-tarefas: oklch(0.52 0.15 252);
+  --line-calendario: oklch(0.52 0.15 300);
+  --line-financeiro: oklch(0.52 0.13 155);
+  --line-fisico: oklch(0.58 0.15 50);
+  --line-constancia: oklch(0.55 0.1 195);
+  --line-jarvis: oklch(0.5 0.02 255);
+  --line-relatorio: oklch(0.55 0.14 345);
+
+  /* Heatmap (escala sequencial, recebe a cor da linha via --hm) */
+  --hm-empty: oklch(0.93 0.005 255);
+
+  /* Gráficos */
+  --chart-1: var(--line-tarefas);
+  --chart-2: var(--line-financeiro);
+  --chart-3: var(--line-fisico);
+  --chart-4: var(--line-calendario);
+  --chart-5: var(--line-constancia);
+  --chart-grid: oklch(0.9 0.006 255);
+  --chart-axis: oklch(0.5 0.014 255);
+
+  --radius: 0.75rem;
+  --nav-height: 4rem;
+}
+
+.dark {
+  /* ---------- Tema escuro (padrão) ---------- */
+  --background: oklch(0.165 0.012 255);
+  --foreground: oklch(0.955 0.005 255);
+  --card: oklch(0.205 0.014 255);
+  --card-foreground: var(--foreground);
+  --popover: oklch(0.225 0.014 255);
+  --popover-foreground: var(--foreground);
+  --surface-2: oklch(0.19 0.013 255);
+  --primary: oklch(0.86 0.16 90);
+  --primary-foreground: oklch(0.2 0.03 90);
+  --signal: oklch(0.86 0.16 90);
+  --signal-foreground: oklch(0.2 0.03 90);
+  --secondary: oklch(0.26 0.014 255);
+  --secondary-foreground: var(--foreground);
+  --muted: oklch(0.245 0.014 255);
+  --muted-foreground: oklch(0.72 0.012 255);
+  --accent: oklch(0.28 0.015 255);
+  --accent-foreground: var(--foreground);
+  --destructive: oklch(0.7 0.13 30);
+  --destructive-foreground: oklch(0.18 0.02 30);
+  --attention: oklch(0.82 0.12 75);
+  --attention-soft: oklch(0.3 0.05 75);
+  --positive: oklch(0.78 0.14 155);
+  --positive-soft: oklch(0.28 0.05 155);
+  --border: oklch(0.3 0.014 255);
+  --input: oklch(0.34 0.014 255);
+  --ring: oklch(0.72 0.13 250);
+
+  --line-hoje: oklch(0.86 0.16 90);
+  --line-tarefas: oklch(0.7 0.14 252);
+  --line-calendario: oklch(0.72 0.13 300);
+  --line-financeiro: oklch(0.76 0.15 155);
+  --line-fisico: oklch(0.76 0.15 55);
+  --line-constancia: oklch(0.78 0.11 195);
+  --line-jarvis: oklch(0.82 0.02 255);
+  --line-relatorio: oklch(0.76 0.12 345);
+
+  --hm-empty: oklch(0.25 0.012 255);
+
+  --chart-grid: oklch(0.29 0.012 255);
+  --chart-axis: oklch(0.68 0.012 255);
+}
+
+@theme inline {
+  --font-sans: var(--font-overpass), ui-sans-serif, system-ui, sans-serif;
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-surface-2: var(--surface-2);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-signal: var(--signal);
+  --color-signal-foreground: var(--signal-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-attention: var(--attention);
+  --color-attention-soft: var(--attention-soft);
+  --color-positive: var(--positive);
+  --color-positive-soft: var(--positive-soft);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --color-line-hoje: var(--line-hoje);
+  --color-line-tarefas: var(--line-tarefas);
+  --color-line-calendario: var(--line-calendario);
+  --color-line-financeiro: var(--line-financeiro);
+  --color-line-fisico: var(--line-fisico);
+  --color-line-constancia: var(--line-constancia);
+  --color-line-jarvis: var(--line-jarvis);
+  --color-line-relatorio: var(--line-relatorio);
+
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+
+  /* Escala tipográfica fixa (razão ~1.2), produto não usa tipografia fluida */
+  --text-xs: 0.75rem;
+  --text-xs--line-height: 1rem;
+  --text-sm: 0.875rem;
+  --text-sm--line-height: 1.25rem;
+  --text-base: 1rem;
+  --text-base--line-height: 1.5rem;
+  --text-lg: 1.125rem;
+  --text-lg--line-height: 1.625rem;
+  --text-xl: 1.375rem;
+  --text-xl--line-height: 1.875rem;
+  --text-2xl: 1.75rem;
+  --text-2xl--line-height: 2.125rem;
+
+  /* Movimento: produto, 150–250ms, ease-out exponencial */
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --animate-station-in: station-in 220ms var(--ease-out-expo);
+
+  @keyframes station-in {
+    from {
+      transform: scale(0.6);
+    }
+    to {
+      transform: scale(1);
+    }
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    -webkit-tap-highlight-color: transparent;
+    color-scheme: light;
+  }
+  html.dark {
+    color-scheme: dark;
+  }
+  body {
+    @apply bg-background text-foreground antialiased;
+    font-feature-settings: "kern", "liga";
+  }
+  ::selection {
+    background: color-mix(in oklch, var(--signal) 45%, transparent);
+    color: var(--foreground);
+  }
+  input,
+  textarea {
+    caret-color: var(--primary);
+  }
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+  a {
+    text-underline-offset: 0.2em;
+  }
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+  /* Números de dinheiro, reps, kcal: sempre tabulares */
+  .tabular,
+  table,
+  [data-numeric] {
+    font-variant-numeric: tabular-nums;
+  }
+  * {
+    scrollbar-color: var(--border) transparent;
+    scrollbar-width: thin;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+@layer utilities {
+  .pb-nav {
+    padding-bottom: calc(var(--nav-height) + env(safe-area-inset-bottom) + 1.5rem);
+  }
+  .safe-bottom {
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  .safe-top {
+    padding-top: env(safe-area-inset-top);
+  }
+}
