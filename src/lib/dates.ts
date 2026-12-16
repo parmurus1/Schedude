@@ -50,6 +50,11 @@ export function fmtLongDay(iso: string): string {
   return fmt(iso, "EEEE, d 'de' MMMM");
 }
 
+/** Só a primeira letra maiúscula: "quarta-feira, 16 de dezembro" → "Quarta-feira, 16 de dezembro" */
+export function cap(s: string): string {
+  return s ? s[0].toUpperCase() + s.slice(1) : s;
+}
+
 /** "16 dez" */
 export function fmtShortDay(iso: string): string {
   return fmt(iso, "d MMM");

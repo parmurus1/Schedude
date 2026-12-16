@@ -18,7 +18,7 @@ export function PageHeader({ area, title, subtitle, actions }: { area: AreaKey; 
 /** Título de seção dentro de uma página. Mais espaço acima do que abaixo. */
 export function SectionTitle({ children, action, color }: { children: ReactNode; action?: ReactNode; color?: string }) {
   return (
-    <div className="mb-2 mt-7 flex items-center justify-between gap-2 first:mt-0">
+    <div className="mb-2 mt-8 flex min-h-11 items-center justify-between gap-2">
       <h2 className="flex items-center gap-2 text-sm font-bold uppercase tracking-[0.06em] text-muted-foreground">
         {color ? <span aria-hidden className="h-3.5 w-1 rounded-full" style={{ background: color }} /> : null}
         {children}
