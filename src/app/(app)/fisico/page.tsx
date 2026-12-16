@@ -44,7 +44,8 @@ export default async function FisicoPage() {
   const { plan, days } = active;
   const wd = weekdayOf(today);
   const isDay = plan.weekdays.includes(wd);
-  const doneToday = sessions.some((s) => s.date === today && s.finished_at);
+  // Atividades extras (registradas pelo Jarvis, sem day_label) contam na constância, mas não substituem o treino do plano.
+  const doneToday = sessions.some((s) => s.date === today && s.finished_at && s.day_label);
   const openToday = sessions.find((s) => s.date === today && !s.finished_at);
   const label = plan.next_day_label;
   const mins = estimateMinutes(days.get(label) ?? []);
@@ -170,7 +171,7 @@ export default async function FisicoPage() {
               <li key={s.id}>
                 <Link href={`/fisico/treino/${s.id}`} className="flex min-h-14 items-center gap-3 px-4 py-2">
                   <span className="min-w-0 flex-1">
-                    <span className="block font-semibold">Treino {s.day_label} · {cap(fmtShortDay(s.date))}</span>
+                    <span className="block truncate font-semibold">{s.day_label ? `Treino ${s.day_label}` : (s.notes ?? "Atividade extra")} · {cap(fmtShortDay(s.date))}</span>
                     <span className="block truncate text-xs text-muted-foreground">
                       {[s.duration_min ? `${s.duration_min} min` : null, s.rpe ? `esforço ${s.rpe}/10` : null, s.energy ? `energia ${s.energy}/5` : null].filter(Boolean).join(" · ") || "registrado"}
                     </span>

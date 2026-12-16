@@ -53,7 +53,7 @@ export async function getTodayContext(today: string) {
     events,
     profile,
     plan,
-    training: { isTrainingDay, nextLabel: plan?.next_day_label ?? null, doneToday: sessionsToday.some((s) => s.finished_at), hasPlan: Boolean(plan) },
+    training: { isTrainingDay, nextLabel: plan?.next_day_label ?? null, doneToday: sessionsToday.some((s) => s.finished_at && s.day_label), hasPlan: Boolean(plan) },
     money: { freeBalance, next, daysToIncome, perDay },
     bills,
   };

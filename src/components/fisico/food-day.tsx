@@ -1,12 +1,13 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { Camera, Loader2, Plus, Trash2, UtensilsCrossed } from "lucide-react";
+import { Camera, Loader2, Plus, Sparkles, Trash2, UtensilsCrossed } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { estimateMealPhoto, type MealSuggestion } from "@/lib/actions/jarvis";
 import { deleteFoodLog, updateFoodLog } from "@/lib/actions/nutrition";
 import { int, num, parseBRNumber } from "@/lib/format";
 import { MEAL_LABEL, MEAL_TYPES, type MealType } from "@/lib/nutrition/meals";
@@ -113,7 +114,7 @@ export function FoodDay({ date, defaultMeal, logs, savedMeals, aiEnabled, openAd
         />
       ) : null}
       {builder ? <MealBuilderDialog open onOpenChange={(o) => !o && setBuilder(null)} date={date} defaultMeal={defaultMeal} meal={builder.meal} /> : null}
-      {editing ? <EditLogDialog log={editing} onClose={() => setEditing(null)} /> : null}
+      {editing ? <EditLogDialog log={editing} aiEnabled={aiEnabled} onClose={() => setEditing(null)} /> : null}
 
       {savedMeals.length ? (
         <section className="mt-8">
@@ -133,11 +134,22 @@ export function FoodDay({ date, defaultMeal, logs, savedMeals, aiEnabled, openAd
   );
 }
 
-function EditLogDialog({ log, onClose }: { log: LogItem; onClose: () => void }) {
+function EditLogDialog({ log, aiEnabled, onClose }: { log: LogItem; aiEnabled: boolean; onClose: () => void }) {
   const simple = !log.items && log.grams != null;
   const [grams, setGrams] = useState(log.grams != null ? String(log.grams).replace(".", ",") : "");
   const [vals, setVals] = useState({ name: log.name, kcal: String(log.kcal), protein_g: String(log.protein_g), carbs_g: String(log.carbs_g), fat_g: String(log.fat_g) });
   const [pending, start] = useTransition();
+  const [estimating, startEstimate] = useTransition();
+  const [suggestion, setSuggestion] = useState<MealSuggestion | null>(null);
+  const estimate = () =>
+    startEstimate(async () => {
+      const r = await estimateMealPhoto(log.id);
+      if (!r.ok) return void toast.error(r.error);
+      const s = r.suggestion;
+      const f = (v: number) => String(v).replace(".", ",");
+      setSuggestion(s);
+      setVals({ name: s.name, kcal: f(s.kcal), protein_g: f(s.protein_g), carbs_g: f(s.carbs_g), fat_g: f(s.fat_g) });
+    });
   const done = (r: { ok: boolean; message?: string; error?: string }) => {
     if (r.ok) {
       toast.success(r.message);
@@ -187,7 +199,18 @@ function EditLogDialog({ log, onClose }: { log: LogItem; onClose: () => void }) 
                 </div>
               ))}
             </div>
-            {log.photoUrl && log.kcal === 0 ? (
+            {suggestion ? (
+              <div className="rounded-md bg-surface-2 px-3 py-2 text-xs text-muted-foreground">
+                <p className="font-semibold text-foreground">Sugestão da IA (confiança {suggestion.confidence}). Confira e ajuste antes de salvar.</p>
+                <p className="mt-1">{suggestion.items.map((i) => `${i.name} ~${int(i.grams)} g`).join(" · ")}</p>
+                <p className="mt-1">É uma estimativa, não prescrição.</p>
+              </div>
+            ) : log.photoUrl && aiEnabled ? (
+              <Button type="button" variant="secondary" size="sm" className="justify-self-start" disabled={estimating} onClick={estimate}>
+                {estimating ? <Loader2 className="animate-spin" /> : <Sparkles />}
+                {estimating ? "Olhando a foto…" : "Estimar com IA"}
+              </Button>
+            ) : log.photoUrl && log.kcal === 0 ? (
               <p className="flex gap-2 text-xs text-muted-foreground">
                 <Camera className="size-3.5 shrink-0" aria-hidden /> Olhe a foto e preencha uma estimativa, se quiser. Deixar em branco também vale.
               </p>

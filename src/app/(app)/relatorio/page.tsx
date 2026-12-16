@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, ChevronLeft, ChevronRight, Sparkles, TrendingUp } from "lucide-react";
+import { ArrowRight, ChevronLeft, ChevronRight, TrendingUp } from "lucide-react";
 import { HabitsWeek, SpendWeek, TasksWeek } from "@/components/charts/report-charts";
 import { PageHeader, SectionTitle } from "@/components/shell/page-header";
 import { Button } from "@/components/ui/button";
+import { AiNarrative } from "@/components/report/ai-narrative";
+import { encryptionReady } from "@/lib/ai/crypto";
 import { requireUser } from "@/lib/auth/session";
 import { WEEKDAYS_SHORT, addDaysISO, fmt, todayISO, weekdayOf } from "@/lib/dates";
 import { brl, int, num } from "@/lib/format";
@@ -29,10 +31,12 @@ export default async function RelatorioPage(props: PageProps<"/relatorio">) {
   const current = mondayOf(today);
   const week = typeof sp.w === "string" && /^\d{4}-\d{2}-\d{2}$/.test(sp.w) && sp.w <= current ? mondayOf(sp.w) : current;
   const { supabase, userId } = await requireUser();
-  const [{ data: stored }, { data: list }] = await Promise.all([
+  const [{ data: stored }, { data: list }, { data: profile }] = await Promise.all([
     supabase.from("weekly_reports").select("*").eq("week_start", week).maybeSingle(),
     supabase.from("weekly_reports").select("week_start").order("week_start", { ascending: false }).limit(12),
+    supabase.from("profiles").select("ai_provider").eq("user_id", userId).maybeSingle(),
   ]);
+  const aiOn = (profile?.ai_provider ?? "none") !== "none" && encryptionReady();
   const data: WeeklyData = stored && !(stored.data as WeeklyData).partial ? (stored.data as WeeklyData) : await collectWeek(supabase, userId, week, today);
   const n = buildNarrative(data);
   const range = `${fmt(data.weekStart, "d MMM")} – ${fmt(data.weekEnd, "d MMM")}`;
@@ -71,12 +75,7 @@ export default async function RelatorioPage(props: PageProps<"/relatorio">) {
         <p className="mt-4 flex gap-2 rounded-lg bg-muted px-3 py-2.5 text-sm leading-relaxed">
           <ArrowRight className="mt-0.5 size-4 shrink-0 text-line-relatorio" aria-hidden /> {n.next}
         </p>
-        {stored?.ai_narrative ? (
-          <div className="mt-4 border-t pt-3">
-            <p className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.06em] text-muted-foreground"><Sparkles className="size-3.5" aria-hidden /> Leitura da IA</p>
-            <p className="mt-1 whitespace-pre-line text-sm leading-relaxed">{stored.ai_narrative}</p>
-          </div>
-        ) : null}
+        <AiNarrative week={week} saved={stored?.ai_narrative ?? null} aiOn={aiOn} />
       </article>
 
       <SectionTitle color="var(--line-relatorio)">Visão geral</SectionTitle>

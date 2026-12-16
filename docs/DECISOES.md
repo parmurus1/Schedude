@@ -61,3 +61,16 @@ O briefing pediu para assumir padrões razoáveis e documentar. Aqui está cada 
 - **Agendamento:** a Vercel no plano gratuito só roda cron 1×/dia, então `vercel.json` chama o relógio às 20:45 (cobre os horários padrão). Para horários exatos, o README ensina a criar um **Supabase Cron** a cada 15 min (grátis).
 - **Trava contra peso/calorias:** além de não existir nenhum tipo de aviso assim, `sendToUser` recusa qualquer texto com "peso", "kg", "caloria", "kcal", "dieta"…
 - Inscrições de push expiradas (404/410) são apagadas automaticamente.
+
+## Fase 8 — Jarvis e camada de IA
+
+- **Sem IA por padrão, e o app inteiro funciona assim.** O Jarvis responde às 5 perguntas rápidas (briefing, revisão da noite, semana, quanto posso gastar, qual meu treino) com contas feitas sobre os seus dados (`src/lib/jarvis/answers.ts`). Os botões rápidos **sempre** usam essas respostas calculadas, mesmo com IA ligada (exatas, instantâneas e sem custo).
+- **Comandos simples sem IA** (`parseCommand`, com testes): “gastei 12,50 no lanche”, “lembrar de estudar amanhã”, “joguei bola 60 min”. Viram o mesmo cartão de confirmação que a IA propõe.
+- **A IA nunca grava direto.** Ela só pode *propor* 3 ações (criar tarefa, registrar gasto, registrar atividade). Cada proposta vira um cartão com “Confirmar / Agora não”; ao confirmar, o servidor **revalida** os dados (zod) antes de gravar. Gasto proposto sai do pote de gastos livres, com categoria só se o nome bater com uma existente.
+- **Atividade extra** (futebol, caminhada…) vira uma sessão concluída sem letra de treino: conta na constância e no relatório, mas não avança nem substitui o treino do plano (o card “Treino de hoje” continua valendo).
+- **Provedores:** Gemini (padrão sugerido, tem plano gratuito), Anthropic e OpenAI, via `fetch` puro no servidor (sem SDK, nada no bundle do cliente). Interface única em `src/lib/ai/provider.ts` (`estimateMealFromPhoto`, `chat`, `weeklyNarrative`) + implementação `none`.
+- **Chave de API:** colada em Configurações, enviada ao servidor, criptografada com AES-256-GCM usando `APP_ENCRYPTION_KEY` (só existe no servidor) e guardada em `ai_credentials` com RLS. A página só recebe os 4 últimos caracteres. Sem `APP_ENCRYPTION_KEY`, o app recusa guardar a chave.
+- **Regras de saúde no prompt** de toda chamada (`HEALTH_RULES`): sem déficit agressivo, piso TDEE − 300, placar não é peso, zero culpa, estimativa ≠ prescrição, pais cozinham.
+- **Foto do prato:** “Estimar com IA” aparece no registro com foto quando há IA ligada; a sugestão preenche os campos e mostra a confiança, mas só é gravada quando você toca em Salvar.
+- **Leitura da semana pela IA:** a IA reescreve os números reais do relatório em um parágrafo; o texto aparece como rascunho e só entra no relatório se você tocar em “Guardar”.
+- **Falhas da IA** (chave recusada, limite, rede) nunca travam o chat: aparece o motivo e, se a pergunta tiver resposta calculada, ela vem junto.
