@@ -1,4 +1,4 @@
-import { addDaysISO, isoToDate } from "@/lib/dates";
+import { addDaysISO, isoToDate } from "../dates.ts";
 
 export type IncomeRule = { rule: string; day_of_month: number | null; amount: number; name: string };
 
