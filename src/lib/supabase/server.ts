@@ -29,7 +29,7 @@ export async function createClient() {
  * (cron de notificações). Nunca importe isto em componente de cliente.
  */
 export function createAdminClient() {
-  const secret = process.env.SUPABASE_SECRET_KEY ?? process.env.SUPABASE_SERVICE_ROLE_KEY;
+  const secret = (process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY || "").trim();
   if (!secret) throw new Error("SUPABASE_SECRET_KEY não configurada");
   return createSupabaseClient<Database>(SUPABASE_URL, secret, { auth: { persistSession: false, autoRefreshToken: false } });
 }
